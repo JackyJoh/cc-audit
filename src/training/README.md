@@ -1,6 +1,6 @@
 # training
 
-Trains small language models on the full run's pages and compares them, for the audit described in the [top-level README](../../README.md). The only thing that differs between models is the dedup threshold of their training data.
+Trains small language models on the full run's pages and compares them: the main study described in the [top-level README](../../README.md). The only thing that differs between models is the dedup threshold of their training data.
 
 **Status (2026-11-08): seed 1 evaluated, seed 2 training.**
 
@@ -10,7 +10,7 @@ Trains small language models on the full run's pages and compares them, for the 
 
 ## The question
 
-How does the dedup threshold change what a model learns? The full run showed that dedup barely changes topic variety in the data ([Results](../../README.md#results)); this step asks whether it changes the model.
+How does the dedup threshold change what a model learns? The full run showed that dedup barely changes topic variety in the data ([side study](../../README.md#side-study-topic-variety-in-legal-vs-general-pages)); this step asks whether it changes the model.
 
 - **Thresholds:** 0.6 and 0.9, the ends of the full run's sweep, using its `dedup/removed_<t>.npy`.
 - **Seeds:** 2 models per threshold, 4 in all. A difference counts only if it is bigger than the gap between seeds.
