@@ -56,18 +56,19 @@ SEED = 42
 PRINT_EVERY = 500           # batches between progress lines
 
 
-# the held-out pages tokenized as (ids, groups, offsets, tokens); page i is
-# tokens[offsets[i]:offsets[i + 1]]. Tokenized as in training, with the end-of-page
-# token last. Saved per tokenizer, so this only tokenizes once
-def load_tokens(tokenizer_name):
-    path = f"{DATA}/heldout_tokens_{tokenizer_name.replace('/', '_')}.npz"
+# the pages of {DATA}/<pages_name>.jsonl.gz tokenized as (ids, groups, offsets,
+# tokens); page i is tokens[offsets[i]:offsets[i + 1]]. Tokenized as in training,
+# with the end-of-page token last. A page with no bucket counts as general. Saved
+# per page file and tokenizer, so this only tokenizes once
+def load_tokens(tokenizer_name, pages_name="heldout"):
+    path = f"{DATA}/{pages_name}_tokens_{tokenizer_name.replace('/', '_')}.npz"
     if os.path.exists(path):
         print(f"using {path}")
         saved = np.load(path)
         return saved["ids"], saved["groups"], saved["offsets"], saved["tokens"]
 
-    print(f"tokenizing held-out pages with {tokenizer_name}")
-    with gzip.open(f"{DATA}/heldout.jsonl.gz", "rt", encoding="utf-8") as f:
+    print(f"tokenizing {pages_name} pages with {tokenizer_name}")
+    with gzip.open(f"{DATA}/{pages_name}.jsonl.gz", "rt", encoding="utf-8") as f:
         pages = [json.loads(line) for line in f]
 
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
@@ -75,7 +76,7 @@ def load_tokens(tokenizer_name):
     tokenized = [t + [tokenizer.eos_token_id] for t in tokenized]
 
     ids = np.array([p["id"] for p in pages])
-    groups = np.array([p["bucket"] for p in pages], dtype=np.int8)
+    groups = np.array([p.get("bucket", GENERAL) for p in pages], dtype=np.int8)
     offsets = np.cumsum([0] + [len(t) for t in tokenized], dtype=np.int64)
     tokens = np.concatenate([np.array(t, dtype=np.int32) for t in tokenized])
     np.savez(path, ids=ids, groups=groups, offsets=offsets, tokens=tokens)

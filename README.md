@@ -61,6 +61,14 @@ Built in ~55 h on one HiPerGator job of 32 CPUs + 1 RTX 6000. Per-step timings a
 - After dedup, topic variety moves (up or down) by less than 1.5% for both, at every threshold. No topic disappears.
 - Each change is compared with removing the same number of pages at random. Measured that way, legal loses up to 0.8 percentage points less variety than general at the finest level, and up to 0.5 points more at the broadest (14 general, 18 legal topics); the middle level falls in between. Neither consistently loses more.
 
+### Training follow-up (seed 1, pending seed 2)
+
+Two ~401M models trained on the same compute, one on 0.6 data and one on 0.9 ([details](src/training/README.md#results-seed-1)):
+
+- The 0.6 model has 2.4% lower perplexity on unseen web pages, about 60 times the error from page sampling.
+- Its edge is biggest on the rarest tokens and gone on the most common ones.
+- Benchmarks show no measurable difference. An exploratory test on repeated pages neither model saw shows none either, but it is too noisy to rule out a small one.
+
 ## Code
 
 ```
