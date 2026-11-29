@@ -2,14 +2,14 @@
 
 This project (repo `cc-legal-audit`) trains small language models where the only difference is the MinHash near-duplicate threshold of their training data, 0.6 or 0.9, at the same compute, and measures what changes in the model. A first study checked what the threshold does to the data itself: topic variety in legal versus general web pages.
 
-## Main result (seed 1, pending seed 2)
+## Main result
 
-Two ~401M models trained on the same compute, one on 0.6 data and one on 0.9 ([details](src/training/README.md#results-seed-1)):
+~401M models trained on the same compute, on 0.6 or 0.9 data, 2 seeds each ([details](src/training/README.md#results)):
 
-- The 0.6 model has 2.4% lower perplexity on unseen web pages, about 60 times the error from page sampling. The gap is the same on legal and general pages.
-- Its edge is biggest on the rarest tokens and gone on the most common ones.
-- Benchmarks show no measurable difference.
-- On repeated text neither model saw (near-copies of the held-out pages), neither model is better, so keeping more near-copies gave 0.9 no edge on repeated text in general (exploratory).
+- The 0.6 models have 2.3 to 2.4% lower perplexity on unseen web pages in both seeds, about 5 times the gap between seeds. The gap is about the same on legal and general pages.
+- Their edge is biggest on the rarest tokens.
+- Benchmarks show no measurable difference in either seed.
+- On repeated text neither model saw (near-copies of the held-out pages), neither model is better in either seed, so keeping more near-copies gave 0.9 no edge on repeated text in general (exploratory).
 
 ## Motivation
 

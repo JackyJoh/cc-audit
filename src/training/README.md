@@ -2,11 +2,7 @@
 
 Trains small language models on the full run's pages and compares them: the main study described in the [top-level README](../../README.md). The only thing that differs between models is the dedup threshold of their training data.
 
-**Status (2026-11-08): seed 1 evaluated, seed 2 training.**
-
-- The seed 1 models (0.6 and 0.9) finished training on 2026-11-05 and were evaluated by 2026-11-07. [Results (seed 1)](#results-seed-1).
-- The seed 2 models are due about 2026-11-09.
-- Every result below is seed 1 only.
+**Status (2026-11-29): both seeds trained and evaluated.** Seed 1 was evaluated by 2026-11-07, seed 2 by 2026-11-10. [Results](#results).
 
 ## The question
 
@@ -43,55 +39,64 @@ How does the dedup threshold change what a model learns? The full run showed tha
 
 "Token" means the tokenizer's subword pieces, not whole words.
 
-## Results (seed 1)
+## Results
 
-A = 0.6, B = 0.9, gap = A − B. `+/-` is a standard error. For perplexity and rare-token loss it covers which pages were drawn, not training noise between runs; seed 2 checks that.
+A = 0.6, B = 0.9, gap = A − B. `+/-` is a standard error. For perplexity and rare-token loss it covers which pages were drawn, not training noise between runs; the gap between seeds covers that.
 
 ### Held-out perplexity (headline)
 
-| Group | Loss A | Loss B | Gap | +/- | Perplexity A | Perplexity B | Perplexity change |
-|---|---|---|---|---|---|---|---|
-| Overall | 2.3992 | 2.4231 | −0.0239 | 0.0004 | 11.01 | 11.28 | −2.36% |
-| Legal | 1.9462 | 1.9699 | −0.0238 | 0.0008 | 7.00 | 7.17 | −2.35% |
+| Group | Seed | Loss A | Loss B | Gap | +/- | Perplexity A | Perplexity B | Perplexity change |
+|---|---|---|---|---|---|---|---|---|
+| Overall | 1 | 2.3992 | 2.4231 | −0.0239 | 0.0004 | 11.01 | 11.28 | −2.36% |
+| Overall | 2 | 2.3947 | 2.4183 | −0.0236 | 0.0004 | 10.96 | 11.23 | −2.34% |
+| Legal | 1 | 1.9462 | 1.9699 | −0.0238 | 0.0008 | 7.00 | 7.17 | −2.35% |
+| Legal | 2 | 1.9403 | 1.9662 | −0.0259 | 0.0007 | 6.96 | 7.14 | −2.55% |
 
-Perplexity change = e^gap − 1, so negative means 0.6 is lower. The gap is about 60 times its error. General alone is the same as overall to 4 decimals, since it gets 99.94% of the weight.
+Gap between seeds (seed 1 − seed 2, overall loss):
+
+| Model | Gap | +/- |
+|---|---|---|
+| 0.6 | +0.0045 | 0.0002 |
+| 0.9 | +0.0048 | 0.0002 |
+
+Perplexity change = e^gap − 1, so negative means 0.6 is lower. The 0.6 vs 0.9 gap is about 5 times the gap between seeds, with the same sign in both seeds. General alone is the same as overall to 4 decimals, since it gets 99.94% of the weight.
 
 ### Rare-token loss
 
-Buckets from train_0.6's counts, 0 = rarest.
+Buckets from train_0.6's counts, 0 = rarest. Errors are 0.0003 to 0.0011.
 
-| Bucket | Gap | +/- | Perplexity change |
-|---|---|---|---|
-| 0 | −0.0443 | 0.0010 | −4.34% |
-| 1 | −0.0396 | 0.0008 | −3.88% |
-| 2 | −0.0363 | 0.0007 | −3.57% |
-| 3 | −0.0324 | 0.0006 | −3.19% |
-| 4 | −0.0253 | 0.0006 | −2.50% |
-| 5 | −0.0165 | 0.0005 | −1.64% |
-| 6 | −0.0143 | 0.0004 | −1.42% |
-| 7 | −0.0109 | 0.0003 | −1.08% |
-| 8 | −0.0196 | 0.0005 | −1.94% |
-| 9 | +0.0009 | 0.0004 | +0.09% |
+| Bucket | Gap, seed 1 | Gap, seed 2 | Change, seed 1 | Change, seed 2 |
+|---|---|---|---|---|
+| 0 | −0.0443 | −0.0364 | −4.34% | −3.58% |
+| 1 | −0.0396 | −0.0337 | −3.88% | −3.32% |
+| 2 | −0.0363 | −0.0322 | −3.57% | −3.16% |
+| 3 | −0.0324 | −0.0301 | −3.19% | −2.97% |
+| 4 | −0.0253 | −0.0278 | −2.50% | −2.75% |
+| 5 | −0.0165 | −0.0210 | −1.64% | −2.08% |
+| 6 | −0.0143 | −0.0172 | −1.42% | −1.70% |
+| 7 | −0.0109 | −0.0132 | −1.08% | −1.31% |
+| 8 | −0.0196 | −0.0152 | −1.94% | −1.51% |
+| 9 | +0.0009 | −0.0103 | +0.09% | −1.02% |
 
-0.6's edge is biggest on the rarest tokens and gone on the most common. Bucket 8 breaks the smooth trend a little. Buckets from train_0.9's counts agree (bucket 0 −4.37%, bucket 9 +0.09%).
+0.6's edge is biggest on the rarest tokens in both seeds and shrinks toward common ones. On bucket 9 the seeds disagree, and 0.9's two seeds differ by 0.0100 there, so there is no claim on the most common tokens. Buckets from train_0.9's counts agree (bucket 0 −4.37% and −3.62%).
 
 ### Benchmarks
 
-0-shot, positive gap = 0.6 better.
+0-shot, positive gap = 0.6 better. `+/-` is about the same in both seeds.
 
-| Task | Metric | Gap | +/- |
-|---|---|---|---|
-| HellaSwag | acc_norm | +0.0110 | 0.0070 |
-| WinoGrande | acc | −0.0071 | 0.0199 |
-| LAMBADA | acc | +0.0109 | 0.0095 |
-| ARC-Easy | acc_norm | +0.0126 | 0.0144 |
-| SciQ | acc_norm | −0.0130 | 0.0212 |
-| BoolQ | acc | +0.0135 | 0.0121 |
-| PIQA | acc_norm | −0.0092 | 0.0150 |
-| Social IQa | acc | +0.0005 | 0.0156 |
-| OpenBookQA | acc_norm | +0.0200 | 0.0291 |
+| Task | Metric | Gap, seed 1 | Gap, seed 2 | +/- |
+|---|---|---|---|---|
+| HellaSwag | acc_norm | +0.0110 | +0.0068 | 0.0070 |
+| WinoGrande | acc | −0.0071 | +0.0055 | 0.0199 |
+| LAMBADA | acc | +0.0109 | +0.0140 | 0.0095 |
+| ARC-Easy | acc_norm | +0.0126 | +0.0059 | 0.0145 |
+| SciQ | acc_norm | −0.0130 | +0.0140 | 0.0211 |
+| BoolQ | acc | +0.0135 | +0.0771 | 0.0122 |
+| PIQA | acc_norm | −0.0092 | +0.0131 | 0.0151 |
+| Social IQa | acc | +0.0005 | −0.0005 | 0.0156 |
+| OpenBookQA | acc_norm | +0.0200 | +0.0280 | 0.0293 |
 
-0.6 is ahead on 6 of 9, but no gap reaches 2 times its error: no measurable difference.
+0.6 is ahead on 6 of 9 in seed 1 and 8 of 9 in seed 2. Only BoolQ in seed 2 passes 2 times its error, but it doesn't repeat in seed 1, and 0.9's own BoolQ score moved 0.058 between seeds. Other seed-to-seed swings reach 0.019, about the size of the gaps. No measurable difference.
 
 ### Exploratory: near-copies of held-out pages
 
@@ -99,17 +104,18 @@ Buckets from train_0.6's counts, 0 = rarest.
 - **Pages:** every general page that 0.6 dedup removed as a near-copy of a held-out page: 5,596 pages. Neither model trained on them or on anything in their group.
 - **Error:** redraws whole near-copy groups, since pages in one group aren't independent.
 
-| Pages | Loss A | Loss B | Gap | +/- | Perplexity change |
+| Seed | Loss A | Loss B | Gap | +/- | Perplexity change |
 |---|---|---|---|---|---|
-| 5,596 | 1.7299 | 1.7359 | −0.0060 | 0.0347 | −0.60% |
+| 1 | 1.7299 | 1.7359 | −0.0060 | 0.0347 | −0.60% |
+| 2 | 1.7277 | 1.7293 | −0.0016 | 0.0319 | −0.16% |
 
-The pages fall in 1,276 groups, and the largest has 538 pages, so a few big groups dominate and the error is large. 0.9 shows no advantage on repeated text it hadn't seen, but this test can't rule out a gap of up to about 7% perplexity either way.
+The pages fall in 1,276 groups, and the largest has 538 pages, so a few big groups dominate and the error is large. 0.9 shows no advantage on repeated text it hadn't seen in either seed, but this test can't rule out a gap of up to about 7% perplexity either way.
 
 A second check, pages removed at 0.9 whose kept near-copy is in training, was previewed on 2,500 pages and dropped. 0.9 wins it by how the pages are picked (it trained on near-copies of them), so it isn't a finding on its own. Next to the test above it shows where 0.9's edge stops: about 20% lower perplexity on near-copies of pages it trained on, and none detected on near-copies of pages it never saw, where an edge that large is ruled out.
 
 ## What it means
 
-**Claim (pending seed 2):** with compute held fixed, stricter dedup (0.6 vs 0.9) lowered perplexity on unseen web pages by 2.4%, most on rare tokens, with no measurable benchmark change. On repeated pages from groups neither model saw, 0.9 showed no advantage, though that test is too noisy to rule out a small one. This suggests 0.9's extra near-copies help mainly on text close to what it trained on (exploratory).
+**Claim:** with compute held fixed, stricter dedup (0.6 vs 0.9) lowered perplexity on unseen web pages by 2.3 to 2.4% in both seeds, about 5 times the gap between seeds, most on rare tokens, with no measurable benchmark change. On repeated pages from groups neither model saw, 0.9 showed no advantage in either seed, though that test is too noisy to rule out a small one. This suggests 0.9's extra near-copies help mainly on text close to what it trained on (exploratory).
 
 **Likely why:** 0.9 spends about 7% of the same budget on near-copies, where 0.6 spends it on distinct text. The results fit this but don't prove it.
 
@@ -144,7 +150,7 @@ One B200 per model. Jobs resume from the last checkpoint, which is saved every 5
 | Wall time per model, seed 1 | about 119.5 h, including the slow first stretch and work redone after a resume |
 | Pulling the held-out pages' text (`heldout_text.py`, 16 workers) | about 5 min |
 
-Seed 1 was evaluated on an RTX 5070 Ti; time not measured. `jobs/eval.sh` runs evaluation on an L4 instead, also not measured.
+Both seeds were evaluated on an RTX 5070 Ti; time not measured. `jobs/eval.sh` runs evaluation on an L4 instead, also not measured.
 
 ## Training data
 
